@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새벽우체통</title>
+<meta name="claude:search" content="매일 한 편씩 바뀌는 짧은 새벽 응원 글을 보는 웹앱. 새벽빛 배경에 손글씨체로 한 글이 크게 보인다. 일주일치 글이 돌아간다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+html{background:#1d2547}
+body{display:flex;flex-direction:column;justify-content:space-between;color:#fdf6ee;background:linear-gradient(#1d2547 0%,#4a4f7c 45%,#a9778b 75%,#e9a98c 100%);font-family:"Nanum Pen Script",cursive;text-align:center}
+header{padding:28px 20px;font-size:1.4rem;opacity:.85}
+main{padding:0 28px}
+#quote{margin:0;font-size:clamp(2rem,9vw,3.2rem);line-height:1.5;white-space:pre-line;word-break:keep-all}
+footer{padding:32px 20px;font-size:1.3rem;color:#2a1f3d}
+</style>
+</head>
+<body>
+<header id="date"></header>
+<main><p id="quote"></p></main>
+<footer>새벽우체통</footer>
+<script>
+const Q=[
+"힘들었고 힘들고 힘들겠지만\n지금까지 잘 해왔잖아",
+"잠이 덜 깬 채로 시작해도 돼\n하루는 천천히 따라올 거야",
+"어제 다 못 한 건 어제에 두자\n오늘의 너는 방금 일어났어",
+"괜찮은 척 안 해도 돼\n아직은 우리밖에 안 깬 시간이야",
+"대단한 하루가 아니어도 좋아\n밥 잘 먹고 무사히 돌아와",
+"느린 것 같아도\n너 아까보다 한 걸음 와 있어",
+"이번 주도 버티느라 애썼어\n말 안 해도 새벽은 다 봤어"];
+function show(){
+  const n=new Date();
+  const d=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5);
+  document.getElementById('quote').textContent=Q[((d%7)+7)%7];
+  document.getElementById('date').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일';
+}
+show();
+document.addEventListener('visibilitychange',show);
+</script>
+</body>
+</html>
