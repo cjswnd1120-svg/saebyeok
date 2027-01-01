@@ -16,12 +16,20 @@ header{padding:28px 20px;font-size:1.4rem;opacity:.85}
 main{padding:0 28px}
 #quote{margin:0;font-size:clamp(2rem,9vw,3.2rem);line-height:1.5;white-space:pre-line;word-break:keep-all}
 footer{padding:32px 20px;font-size:1.3rem;color:#2a1f3d}
+nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
+button{font:inherit;font-size:1.3rem;color:#2a1f3d;background:#fff8;border:0;border-radius:99px;padding:8px 14px}
+dialog{width:min(88vw,420px);max-height:70vh;border:0;border-radius:18px;background:#2b3158;color:#fdf6ee;font:1.4rem "Nanum Pen Script",cursive;white-space:pre-line;word-break:keep-all}
+dialog::backdrop{background:#0008}
+li{list-style:none;margin:0 0 18px}ul{padding:0}
 </style>
 </head>
 <body>
 <header id="date"></header>
 <main><p id="quote"></p></main>
-<footer>새벽우체통</footer>
+<footer>새벽우체통
+<nav><button id="save"></button><button id="past">지난 글</button><button id="send">보내기</button></nav>
+<nav><button id="mine">담은 글 보기</button></nav></footer>
+<dialog id="box"><ul id="list"></ul><form method="dialog"><button>닫기</button></form></dialog>
 <script>
 const Q=[
 "힘들었고 힘들고 힘들겠지만\n지금까지 잘 해왔잖아",
@@ -31,11 +39,42 @@ const Q=[
 "대단한 하루가 아니어도 좋아\n밥 잘 먹고 무사히 돌아와",
 "느린 것 같아도\n너 아까보다 한 걸음 와 있어",
 "이번 주도 버티느라 애썼어\n말 안 해도 새벽은 다 봤어"];
+const $=id=>document.getElementById(id);
+let saved=[];try{saved=JSON.parse(localStorage.getItem('saved'))||[]}catch(e){}
+const now=()=>$('quote').textContent;
+const mark=()=>$('save').textContent=saved.includes(now())?'♥ 담았어':'♡ 마음에 담기';
+function open_(items,empty){
+  $('list').replaceChildren(...(items.length?items:[empty]).map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  $('box').showModal();
+}
+$('save').onclick=()=>{
+  saved=saved.includes(now())?saved.filter(t=>t!==now()):[...saved,now()];
+  try{localStorage.setItem('saved',JSON.stringify(saved))}catch(e){}
+  mark();
+};
+$('mine').onclick=()=>open_(saved,'아직 담은 글이 없어');
+$('past').onclick=()=>{
+  const n=new Date(),a=[];
+  for(let i=1;i<=30;i++){
+    const p=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i);
+    const d=Math.round((Date.UTC(p.getFullYear(),p.getMonth(),p.getDate())-Date.UTC(2027,0,1))/864e5);
+    if(d<0)break;
+    a.push((p.getMonth()+1)+'월 '+p.getDate()+'일\n'+Q[d%7]);
+  }
+  open_(a,'지난 글은 내일부터 쌓여');
+};
+$('send').onclick=async()=>{
+  try{
+    if(navigator.share)await navigator.share({text:now()});
+    else{await navigator.clipboard.writeText(now());open_([],'글을 복사했어')}
+  }catch(e){if(e.name!=='AbortError')open_([],'여기서는 보내기가 안 돼')}
+};
 function show(){
   const n=new Date();
   const d=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5);
   document.getElementById('quote').textContent=Q[((d%7)+7)%7];
   document.getElementById('date').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일';
+  mark();
 }
 show();
 document.addEventListener('visibilitychange',show);
